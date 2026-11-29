@@ -14,6 +14,7 @@
 <meta name="theme-color" content="#F1F4F9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0D1322" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
+<script>try{var _t=localStorage.getItem("gunluk-ingilizce-tema");if(_t==="yumusak"||_t==="gece")document.documentElement.setAttribute("data-tema",_t);}catch(e){}</script>
 <style>
 /* Düzen: tek sütun, telefon önce. Altta sabit sekme çubuğu; soru ekranı tam odaklı, sekme çubuğu yok. */
 :root{
@@ -30,6 +31,23 @@
   --accent:#86A0FF; --accent-ink:#0D1322; --accent-soft:#1E2A52;
   --good:#52C98E; --good-bg:#12301F; --bad:#FF8F84; --bad-bg:#3B1B19; --warn:#F2B54D; --warn-bg:#3A2B0D;
   color-scheme:dark}}
+/* Görünüm seçenekleri (Daha fazla > Görünüm). Klasik = yukarıdaki asıl renkler, hiçbir şey eklenmez. */
+html[data-tema="yumusak"]{
+  --bg:#EFEBE3; --surface:#F8F5EE; --ink:#2B2A28; --muted:#6B665D; --line:#D9D3C6;
+  --accent:#3F5FB8; --accent-ink:#FFFFFF; --accent-soft:#E3E6F2;
+  --good:#2F7A55; --good-bg:#E1EDE2; --bad:#A8443D; --bad-bg:#F3E3DF; --warn:#8A5E1A; --warn-bg:#F3E8CF}
+@media (prefers-color-scheme: dark){html[data-tema="yumusak"]{
+  --bg:#17181B; --surface:#202226; --ink:#D9D6CE; --muted:#9A978F; --line:#33353A;
+  --accent:#8EA2D8; --accent-ink:#17181B; --accent-soft:#2A3048;
+  --good:#6DBB93; --good-bg:#1B2B22; --bad:#E2938B; --bad-bg:#33201E; --warn:#D9AE63; --warn-bg:#322914;
+  color-scheme:dark}}
+html[data-tema="gece"]{
+  --bg:#17181B; --surface:#202226; --ink:#D9D6CE; --muted:#9A978F; --line:#33353A;
+  --accent:#8EA2D8; --accent-ink:#17181B; --accent-soft:#2A3048;
+  --good:#6DBB93; --good-bg:#1B2B22; --bad:#E2938B; --bad-bg:#33201E; --warn:#D9AE63; --warn-bg:#322914;
+  color-scheme:dark}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg .btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
@@ -428,7 +446,10 @@ function moreView(){
   const canShare=(()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(["x"],"x.json",{type:"application/json"})]}));}catch(e){return false;}})();
   const flagged=Object.keys(S.flags).map(byId).filter(Boolean);
   const m=(o)=>o&&o.t?'<p class="msg '+o.k+'">'+esc(o.t)+'</p>':'';
-  return '<section class="card"><h2>Claude ile devam et</h2><p class="muted">Yeni bir Claude sohbetinde bu özeti yapıştır. Claude, seviyene ve hatalarına göre yeni sorular hazırlar. Hazırladığı listeyi aşağıdan uygulamaya eklersin.</p>'
+  const tm=temaNow(),tb=(v,l)=>'<button class="btn small" data-act="tema" data-v="'+v+'" aria-pressed="'+(tm===v)+'">'+l+'</button>';
+  return '<section class="card"><h2>Görünüm</h2><p class="muted">Yumuşak: gözü daha az yoran sıcak tonlar, telefonun açık/koyu ayarını izler. Gece: her zaman koyu. Klasik: ilk hâli. Bu seçim yedeğe ve sıfırlamaya karışmaz.</p>'
+    +'<div class="seg">'+tb("klasik","Klasik")+tb("yumusak","Yumuşak")+tb("gece","Gece")+'</div></section>'
+    +'<section class="card"><h2>Claude ile devam et</h2><p class="muted">Yeni bir Claude sohbetinde bu özeti yapıştır. Claude, seviyene ve hatalarına göre yeni sorular hazırlar. Hazırladığı listeyi aşağıdan uygulamaya eklersin.</p>'
     +'<textarea id="cs" readonly rows="9">'+esc(claudeSummary())+'</textarea>'
     +'<div class="row"><button class="btn small" data-act="copysum">Özeti kopyala</button><a class="btn small" href="https://claude.ai/new" target="_blank" rel="noopener">Claude\'u aç</a></div></section>'
     +'<section class="card"><h2>Claude\'un hazırladığı soruları ekle</h2><p class="muted">Claude\'un verdiği listeyi (köşeli parantezle başlayan) buraya yapıştır. Hatalı biçimli sorular atlanır, bankadakilerle aynı olanlar eklenmez.</p>'
@@ -456,6 +477,12 @@ function moreView(){
     +'<section class="card"><h2>Sıfırla</h2><p class="muted">Tüm ilerlemeni siler. Önce yedek almanı öneririm.</p><div class="row">'
     +(RESET_ARM?'<button class="btn small danger" data-act="reset">Evet, her şeyi sil</button><button class="btn small ghost" data-act="resetcancel">Vazgeç</button>':'<button class="btn small ghost" data-act="resetarm">Sıfırla</button>')
     +'</div></section>';
+}
+const TEMA_KEY="gunluk-ingilizce-tema";
+function temaNow(){const t=document.documentElement.getAttribute("data-tema");return t==="yumusak"||t==="gece"?t:"klasik";}
+function setTema(v){
+  if(v==="yumusak"||v==="gece")document.documentElement.setAttribute("data-tema",v);else document.documentElement.removeAttribute("data-tema");
+  try{if(v==="klasik")localStorage.removeItem(TEMA_KEY);else localStorage.setItem(TEMA_KEY,v);}catch(e){}
 }
 function localStorage_has(k){try{return localStorage.getItem(k)!==null;}catch(e){return false;}}
 
@@ -581,6 +608,7 @@ document.addEventListener("click",e=>{
     try{const u=JSON.parse(localStorage.getItem(UNDO));if(u&&u.cards){S=norm(u);dirty();save();localStorage.removeItem(UNDO);MSG.restore={k:"ok",t:"Geri alındı."};}}catch(err){MSG.restore={k:"bad",t:"Geri alınamadı."};}
     render();
   }
+  else if(a==="tema"){setTema(t.dataset.v);render(true);}
   else if(a==="unflag"){delete S.flags[t.dataset.id];save();render();}
   else if(a==="resetarm"){RESET_ARM=true;render();}
   else if(a==="resetcancel"){RESET_ARM=false;render();}

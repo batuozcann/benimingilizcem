@@ -1,6 +1,6 @@
 /* Günlük İngilizce, çevrimdışı önbellek.
    Önce önbellekten yanıt verir, arka planda günceller. Dosyalar değişince CACHE adını artır. */
-const CACHE = "gunluk-ingilizce-v1";
+const CACHE = "gunluk-ingilizce-v2";
 const FILES = ["./", "index.html", "bank.js", "manifest.webmanifest", "apple-touch-icon.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
