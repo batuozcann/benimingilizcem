@@ -1,13 +1,13 @@
 /* ================= Kelime ve kalıp çalışması (kelime.js) =================
-   Veri: vocab.js (VOCAB = yaklaşık 400 çekirdek kelime (İspanyolca, Latin Amerika), PHRASES = günlük kalıplar). Ek kelimeler Claude paketiyle S.vpacks içine gelir.
+   Veri: vocab.js (VOCAB = 1000 kelime, PHRASES = günlük kalıplar). Ek kelimeler Claude paketiyle S.vpacks içine gelir.
    Durum S içinde: vcards, vhist, vflags, vpacks, vpace, vfrom, vdone, vsess, vknow, vlisten.
    Bu dosya index.html içindeki S, today, shuffle, esc, save, render, INTERVALS, TOPICS gibi öğeleri çağrı anında kullanır. */
 "use strict";
-const VPACE_OPTS=[3,5,8,12], VREV_MAX=14, VBAND=100, VCORE=VOCAB.length;
+const VPACE_OPTS=[3,5,8,12], VREV_MAX=14, VBAND=100;
 const VT_W={1:["mc","card"],2:["mc","rev","listen"],3:["rev","fill","card"],4:["fill","listen","rev"],5:["fill","card","listen"]};
 const VT_P={1:["mc","card"],2:["mc","rev"],3:["rev","card","listen"],4:["rev","listen"],5:["listen","card","rev"]};
 const VPOS={noun:"isim",verb:"fiil",adjective:"sıfat",adverb:"zarf",preposition:"edat",pronoun:"zamir",conjunction:"bağlaç",determiner:"belirteç",interjection:"ünlem",number:"sayı",modal:"yardımcı fiil"};
-const VCAT={0:"Kalıp",1:"Selamlaşma ve tanışma",2:"Teşekkür ve rica",3:"Anlamadım, yardım",4:"Yemek ve alışveriş",5:"Yol ve seyahat",6:"Duygu ve durum",7:"Fikir, plan, zaman",8:"İş ve gün içi",9:"Aile ve sohbet"};
+const VCAT={0:"Kalıp",1:"Selamlaşma",2:"Tanışma ve sohbet",3:"Rica ve teşekkür",4:"Fikir belirtme",5:"Anlamadım, tekrar",6:"Zaman ve plan",7:"Yemek ve alışveriş",8:"Yol ve seyahat",9:"İş",10:"Telefon ve mesaj",11:"Sağlık ve duygular",12:"Tepkiler"};
 let _V=null,_VM=null,VQ=null,VPK_TXT="",VMSG={pack:""};
 
 /* ---------- Veri erişimi ---------- */
@@ -32,9 +32,9 @@ function vSpeechOK(){return S.vlisten!==false&&!!(window.speechSynthesis&&typeof
 function vSpeak(text){
   try{
     const s=window.speechSynthesis;if(!s||typeof SpeechSynthesisUtterance==="undefined")return false;
-    s.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="es-MX";u.rate=0.9;
+    s.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=0.9;
     const vs=s.getVoices?s.getVoices():[];
-    const v=vs.find(z=>/^es[-_](MX|US|419)/i.test(z.lang))||vs.find(z=>/^es/i.test(z.lang));
+    const v=vs.find(z=>/^en[-_]US/i.test(z.lang))||vs.find(z=>/^en/i.test(z.lang));
     if(v)u.voice=v;
     s.speak(u);return true;
   }catch(e){return false;}
@@ -42,7 +42,7 @@ function vSpeak(text){
 
 /* ---------- Seçim mantığı ---------- */
 function vStartFrom(){
-  if(S.vfrom==null){S.vfrom=1;}
+  if(S.vfrom==null){const e=S.est||2;S.vfrom=e<=2.5?1:e<=3.5?200:e<=4.5?400:600;}
   return S.vfrom;
 }
 function vToks(x){return new Set(((x.tr||"")+" "+(x.more||"")).toLowerCase().split(/[^a-zçğıöşüâîû]+/).filter(s=>s.length>=3));}
@@ -139,12 +139,12 @@ function vLog(spec,id,ok){
 
 /* ---------- Soru üretimi ---------- */
 function vBlank(x){
-  const re=new RegExp("(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ'])"+x.f.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![A-Za-zÁÉÍÓÚÜÑáéíóúüñ'])","i");
+  const re=new RegExp("(^|[^A-Za-z'])"+x.f.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![A-Za-z'])","i");
   return x.ex.replace(re,"$1___");
 }
 function vFillOpts(x){
   const up=/^[A-Z]/.test(x.f);
-  const ds=x.d.map(s=>up?s.charAt(0).toUpperCase()+s.slice(1):s.charAt(0).toLowerCase()+s.slice(1));
+  const ds=x.d.map(s=>up?s.charAt(0).toUpperCase()+s.slice(1):(s==="I"?s:s.charAt(0).toLowerCase()+s.slice(1)));
   return shuffle([x.f].concat(ds));
 }
 function vMakeCur(spec){
@@ -284,7 +284,7 @@ function vQuizView(){
     return h+'</section>';
   }
   if(t==="mc"){h+='<div class="qtext">'+esc(vlabel(x))+'</div><div class="row">'+vSpeakBtn(vlabel(x))+'</div><p class="muted">Türkçesi hangisi?</p>'+vOpts(c);}
-  else if(t==="rev"){h+='<div class="qtext">'+esc(x.tr)+'</div><p class="muted">İspanyolcası hangisi?</p>'+vOpts(c);}
+  else if(t==="rev"){h+='<div class="qtext">'+esc(x.tr)+'</div><p class="muted">İngilizcesi hangisi?</p>'+vOpts(c);}
   else if(t==="listen"){h+='<div class="row">'+vSpeakBtn(vlabel(x),true)+'</div><p class="muted">Duyduğunun Türkçesi hangisi? Ses gelmiyorsa telefonun sessiz modunu ve ses seviyesini kontrol et.</p>'+vOpts(c);}
   else if(t==="fill"){h+='<div class="qtext">'+blankify(c.q.text)+'</div><p class="muted">Boşluğa hangisi gelir?</p>'+vOpts(c);}
   else if(t==="card"){
@@ -359,15 +359,15 @@ function vHomeView(){
     const s=ws.filter(x=>S.vcards[x.id]).length,o=ws.filter(x=>S.vcards[x.id]&&S.vcards[x.id].b>=3).length;
     bands.push('<div class="trow"><div>'+(b*VBAND+1)+'–'+((b+1)*VBAND)+'. sık</div><div class="bar"><i style="width:'+Math.round(s/ws.length*100)+'%"></i></div><div class="num">'+s+' gördün · '+o+' oturdu</div></div>');
   }
-  const pk=st.words.length?vall().filter(x=>x.k==="w"&&x.r>VCORE):[];
-  h+='<section class="card"><h2>Kelime haritan</h2><p class="muted">'+VCORE+' çekirdek kelime, günlük hayatta en işe yarayanlardan başlayarak sıralıdır. Çubuk gördüğün kısmı gösterir.</p>'+bands.join("")
+  const pk=st.words.length?vall().filter(x=>x.k==="w"&&x.r>1000):[];
+  h+='<section class="card"><h2>Kelime haritan</h2><p class="muted">1000 kelime, günlük konuşmada en sık geçenlerden başlayarak sıralıdır. Çubuk gördüğün kısmı gösterir.</p>'+bands.join("")
     +(pk.length?'<p class="muted">Claude paketiyle eklenen kelime: '+pk.length+'.</p>':'')+'</section>';
   const seg=(act,v,label,cur)=>'<button class="btn small" data-act="v:'+act+'" data-v="'+v+'" aria-pressed="'+(String(cur)===String(v))+'">'+label+'</button>';
   const pace=S.vpace||5;
   h+='<section class="card"><h2>Ayarlar</h2>'
     +'<div><div class="label" style="margin-bottom:6px">Günlük yeni kart sayısı</div><div class="seg">'+VPACE_OPTS.map(n=>seg("pace",n,n,pace)).join("")+'</div></div>'
-    +'<div><div class="label" style="margin-bottom:6px">Yeni kelimeler şu sıradan başlar</div><div class="seg">'+seg("from",1,"Baştan",from===1?1:-1)+seg("from",130,"Orta (130)",from===130?130:-1)+seg("from",270,"İleri (270)",from===270?270:-1)+'</div><p class="muted" style="margin-top:6px">Şu an: '+from+'. sıradaki kelimeden. Yeni kartlarda "Zaten biliyorum" dersen çoğunu bildiğini anlayıp kendiliğinden ileri atlarım.</p></div>'
-    +'<div><div class="label" style="margin-bottom:6px">Dinleme egzersizleri</div><div class="seg">'+seg("listen","1","Açık",S.vlisten!==false?1:0)+seg("listen","0","Kapalı",S.vlisten!==false?1:0)+'<button class="btn small" data-act="v:speak" data-text="¡Hola! Esta es una prueba de sonido.">Sesi dene</button></div></div></section>';
+    +'<div><div class="label" style="margin-bottom:6px">Yeni kelimeler şu sıradan başlar</div><div class="seg">'+seg("from",1,"Baştan",from===1?1:-1)+seg("from",250,"Orta (250)",from===250?250:-1)+seg("from",550,"İleri (550)",from===550?550:-1)+'</div><p class="muted" style="margin-top:6px">Şu an: '+from+'. sıradaki kelimeden. Yeni kartlarda "Zaten biliyorum" dersen çoğunu bildiğini anlayıp kendiliğinden ileri atlarım.</p></div>'
+    +'<div><div class="label" style="margin-bottom:6px">Dinleme egzersizleri</div><div class="seg">'+seg("listen","1","Açık",S.vlisten!==false?1:0)+seg("listen","0","Kapalı",S.vlisten!==false?1:0)+'<button class="btn small" data-act="v:speak" data-text="Hello! This is a sound check.">Sesi dene</button></div></div></section>';
   return h;
 }
 
@@ -378,37 +378,34 @@ function vocabSummary(){
     .map(o=>"- "+vlabel(o.x)+" ("+o.x.tr+"): "+o.c.m+" yanlış, "+o.c.n+" denemede").join("\n");
   const fl=Object.keys(S.vflags).map(vById).filter(Boolean).slice(0,10).map(x=>"- "+vlabel(x)+" = "+x.tr+" (örnek: "+x.ex+")").join("\n");
   const have=VOCAB.map(x=>x.w).concat(S.vpacks.filter(x=>x.k==="w").map(x=>x.w)).join(", ");
-  const ld=Object.keys(S.les||{}).filter(k=>S.les[k]&&S.les[k].done).length;
-  return "Ben Türkçe konuşan biriyim ve Latin Amerika İspanyolcası öğreniyorum (vosotros yok, ustedes kullanılır). Aşağıda uygulamamın kelime ilerlemesi var. Buna göre bana yeni bir kelime ve kalıp paketi hazırla.\n\n"
-   +"DURUM\n- Tamamladığım ders: "+ld+"/"+(typeof LESSONS!=="undefined"?LESSONS.length:0)+" (A1 başlangıcından ilerliyorum).\n"
-   +"- Çekirdek liste: "+st.words.filter(x=>x.r<=VCORE).length+" kelime ve "+st.phr.filter(x=>!String(x.id).startsWith("vp")).length+" günlük kalıp. Şu ana kadar "+st.seenW+" kelime ve "+st.seenP+" kalıp gördüm; "+st.settled+" kartım oturdu (3. kutu ve üstü).\n"
+  return "Ben Türkçe konuşan biriyim ve İngilizce kelime öğreniyorum. Aşağıda uygulamamın kelime ilerlemesi var. Buna göre bana yeni bir kelime ve kalıp paketi hazırla.\n\n"
+   +"DURUM\n- Tahmini seviyem: "+(S.placed?levelLabel(S.est):"henüz ölçülmedi")+".\n"
+   +"- Çekirdek liste: "+st.words.filter(x=>x.r<=1000).length+" kelime (sıklığa göre sıralı) ve "+st.phr.filter(x=>!String(x.id).startsWith("vp")).length+" günlük kalıp. Şu ana kadar "+st.seenW+" kelime ve "+st.seenP+" kalıp gördüm; "+st.settled+" kartım oturdu (3. kutu ve üstü).\n"
    +"- Yeni kelimeler şu an çekirdek listenin "+from+". sırasından veriliyor.\n"
    +"- Son 14 günde kelime doğruluğum: "+(acc.n?"%"+Math.round(acc.c/acc.n*100)+" ("+acc.n+" cevap)":"cevap yok")+".\n"
    +(hard?"\nZORLANDIĞIM KELİMELER\n"+hard+"\n":"")
    +(fl?"\nHATALI BULDUĞUM KARTLAR (düzeltilmiş hallerini de pakete ekle)\n"+fl+"\n":"")
    +"\nİSTEDİĞİM\n1. 40 yeni kart yaz: çoğu kelime, birkaçı günlük konuşma kalıbı. Seviyeme uygun, sık kullanılan kelimeleri seç. Zorlandığım kelimelerle bağlantılı olanları (karıştırdığım, zıt anlamlı ya da aynı kökten) öncelikle ekle.\n"
    +"2. Aşağıdaki listede olan kelimeleri tekrar yazma.\n"
-   +"3. Latin Amerika İspanyolcası kullan (ustedes, carro/auto, computadora, celular, jugo, papa gibi). Bölgeye göre değişen bir kelimeyse g alanında belirt.\n"
-   +"4. Emin olmadığın hiçbir bilgiyi yazma. Gramer notu (g) yalnızca kesin doğruysa dolu olsun, değilse boş bırak.\n"
-   +"5. Cevabı yalnızca bir JSON listesi olarak, tek bir kod bloğu içinde ver. Başka metin ekleme.\n\n"
-   +"KELİME FORMATI:\n{\"w\":\"prestar\",\"pos\":\"verb\",\"tr\":\"ödünç vermek\",\"more\":\"\",\"ex\":\"Yo te presto mi libro.\",\"f\":\"presto\",\"extr\":\"Sana kitabımı ödünç veriyorum.\",\"d\":[\"prestas\",\"presta\",\"prestamos\"],\"g\":\"pedir prestado = ödünç almak.\"}\n"
-   +"- w: fiil için mastar (prestar); isim için artikelle birlikte (la casa, el libro); sıfat için eril tekil (bonito)\n"
+   +"3. Emin olmadığın hiçbir bilgiyi yazma. Gramer notu (g) yalnızca kesin doğruysa dolu olsun, değilse boş bırak.\n"
+   +"4. Cevabı yalnızca bir JSON listesi olarak, tek bir kod bloğu içinde ver. Başka metin ekleme.\n\n"
+   +"KELİME FORMATI:\n{\"w\":\"borrow\",\"pos\":\"verb\",\"tr\":\"ödünç almak\",\"more\":\"\",\"ex\":\"Can I borrow your pen?\",\"f\":\"borrow\",\"extr\":\"Kalemini ödünç alabilir miyim?\",\"d\":[\"sleep\",\"table\",\"happy\"],\"g\":\"borrow = ödünç almak, lend = ödünç vermek. Karıştırılır.\"}\n"
    +"- pos: noun, verb, adjective, adverb, preposition, pronoun, conjunction, determiner, interjection, number, modal\n"
    +"- tr en çok 28 karakter; more diğer anlamlar (en çok 60 karakter, yoksa \"\")\n"
-   +"- ex 3-10 kelimelik doğal cümle; f, ex içinde tam bir kez geçen yazılış (çekimli olabilir, artikelsiz)\n"
-   +"- d: tam 3 çeldirici. Fiilde aynı fiilin öznesiyle uyuşmayan çekimleri, sıfatta cinsiyet/sayı uyuşmayan biçimleri, isimde cümleye konunca saçma olan aynı cinsiyetten isimleri yaz. Cümlede geçen kelimeyi çeldirici yapma. Yanlış olduğundan %100 emin ol.\n"
+   +"- ex 5-12 kelimelik doğal cümle; f, ex içinde tam bir kez geçen yazılış (çekimli olabilir)\n"
+   +"- d: tam 3 çeldirici; f ile aynı biçimde ve türde, cümleye konunca kesin yanlış olan, eş anlamlı olmayan ve cümlede geçmeyen kelimeler\n"
    +"- g: kısa Türkçe gramer notu ya da \"\"\n\n"
-   +"KALIP FORMATI (isteğe bağlı):\n{\"p\":\"Estoy llegando tarde.\",\"tr\":\"Geç kalıyorum.\",\"ex\":\"Perdón, estoy llegando tarde.\",\"extr\":\"Üzgünüm, geç kalıyorum.\",\"g\":\"\",\"lvl\":2,\"cat\":8}\n"
-   +"- lvl 1-3; cat: 1 Selamlaşma/tanışma, 2 Teşekkür/rica, 3 Anlamadım/yardım, 4 Yemek/alışveriş, 5 Yol/seyahat, 6 Duygu/durum, 7 Fikir/plan/zaman, 8 İş/gün içi, 9 Aile/sohbet (bilmiyorsan 0)\n"
+   +"KALIP FORMATI (isteğe bağlı):\n{\"p\":\"I'm running late.\",\"tr\":\"Geç kalıyorum.\",\"ex\":\"Sorry, I'm running late.\",\"extr\":\"Üzgünüm, geç kalıyorum.\",\"g\":\"\",\"lvl\":2,\"cat\":6}\n"
+   +"- lvl 1-3; cat: 1 Selamlaşma, 2 Tanışma, 3 Rica/teşekkür, 4 Fikir, 5 Anlamadım, 6 Zaman/plan, 7 Yemek/alışveriş, 8 Yol/seyahat, 9 İş, 10 Telefon, 11 Sağlık/duygu, 12 Tepkiler (bilmiyorsan 0)\n"
    +"- p, ex içinde aynen geçmeli\n\n"
    +"ZATEN VAR (tekrar yazma): "+have;
 }
 const VPOSK=new Set(Object.keys(VPOS));
 function vOk(s,m){return typeof s==="string"&&s.trim().length>0&&s.length<=m;}
-function vHas(ex,f){return new RegExp("(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ'])"+f.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![A-Za-zÁÉÍÓÚÜÑáéíóúüñ'])","gi");}
+function vHas(ex,f){return new RegExp("(^|[^A-Za-z'])"+f.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![A-Za-z'])","gi");}
 function validVW(x){
   if(!x||typeof x!=="object"||x.p!==undefined)return false;
-  if(!vOk(x.w,40)||!/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ][A-Za-zÁÉÍÓÚÜÑáéíóúüñ' -]*$/.test(x.w.trim())||!VPOSK.has(x.pos)||!vOk(x.tr,28))return false;
+  if(!vOk(x.w,40)||!/^[A-Za-z][A-Za-z' -]*$/.test(x.w.trim())||!VPOSK.has(x.pos)||!vOk(x.tr,28))return false;
   if(x.more!==undefined&&x.more!==""&&!vOk(x.more,60))return false;
   if(!vOk(x.ex,120)||x.ex.trim().length<8||!/[.?!]$/.test(x.ex.trim())||!vOk(x.f,40)||!vOk(x.extr,160))return false;
   const m=x.ex.match(vHas(x.ex,x.f.trim()));if(!m||m.length!==1)return false;
@@ -421,7 +418,7 @@ function validVW(x){
 function validVP(x){
   if(!x||typeof x!=="object"||typeof x.p!=="string")return false;
   if(!vOk(x.p,60)||!vOk(x.tr,60)||!vOk(x.ex,110)||x.ex.trim().length<8||!vOk(x.extr,160))return false;
-  const nz=s=>s.toLowerCase().replace(/[^a-z0-9áéíóúüñ' ]+/g," ").split(/\s+/).filter(Boolean).join(" ");
+  const nz=s=>s.toLowerCase().replace(/[^a-z0-9' ]+/g," ").split(/\s+/).filter(Boolean).join(" ");
   if(!nz(x.ex).includes(nz(x.p)))return false;
   if(x.g!==undefined&&x.g!==""&&!vOk(x.g,180))return false;
   if(x.lvl!==undefined&&![1,2,3].includes(x.lvl))return false;
@@ -438,7 +435,7 @@ function importVPack(txt){
   if(!Array.isArray(arr))return{err:"Beklenen biçimde bir liste değil."};
   if(arr.length>300)return{err:"Tek seferde en fazla 300 kart eklenebilir."};
   const have=new Set(vall().map(vKey));let add=0,bad=0,dup=0;const stamp=Date.now().toString(36);
-  let r=VCORE+S.vpacks.filter(x=>x.k==="w").length;
+  let r=1000+S.vpacks.filter(x=>x.k==="w").length;
   arr.forEach((x,i)=>{
     const isP=x&&typeof x==="object"&&typeof x.p==="string";
     if(!(isP?validVP(x):validVW(x))){bad++;return;}

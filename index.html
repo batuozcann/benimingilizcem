@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Günlük İspanyolca</title>
+<title>Günlük İngilizce</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="apple-touch-icon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="İspanyolca">
+<meta name="apple-mobile-web-app-title" content="İngilizce">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#F1F4F9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0D1322" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<script>try{var _t=localStorage.getItem("gunluk-ispanyolca-tema");if(_t==="yumusak"||_t==="gece")document.documentElement.setAttribute("data-tema",_t);}catch(e){}</script>
+<script>try{var _t=localStorage.getItem("gunluk-ingilizce-tema");if(_t==="yumusak"||_t==="gece")document.documentElement.setAttribute("data-tema",_t);}catch(e){}</script>
 <style>
 /* Düzen: tek sütun, telefon önce. Altta sabit sekme çubuğu; soru ekranı tam odaklı, sekme çubuğu yok. */
 :root{
   --bg:#F1F4F9; --surface:#FFFFFF; --ink:#0F1A2E; --muted:#56637A; --line:#D8DEEA;
-  --accent:#C2410C; --accent-ink:#FFFFFF; --accent-soft:#FDE9DD;
+  --accent:#2347F5; --accent-ink:#FFFFFF; --accent-soft:#E4EAFF;
   --good:#17744A; --good-bg:#E2F4EA; --bad:#B3261E; --bad-bg:#FBE8E6; --warn:#9A5B00; --warn-bg:#FFF1D6;
   --f-display:ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;
   --f-body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
@@ -28,7 +28,7 @@
 }
 @media (prefers-color-scheme: dark){:root{
   --bg:#0D1322; --surface:#161E31; --ink:#EAEFF9; --muted:#9BA8C0; --line:#2A3555;
-  --accent:#FF9B6A; --accent-ink:#0D1322; --accent-soft:#3A2418;
+  --accent:#86A0FF; --accent-ink:#0D1322; --accent-soft:#1E2A52;
   --good:#52C98E; --good-bg:#12301F; --bad:#FF8F84; --bad-bg:#3B1B19; --warn:#F2B54D; --warn-bg:#3A2B0D;
   color-scheme:dark}}
 /* Görünüm seçenekleri (Daha fazla > Görünüm). Klasik = yukarıdaki asıl renkler, hiçbir şey eklenmez. */
@@ -130,16 +130,6 @@ ul.plain{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:6px
   padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
 .tabbar nav{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .tabbar a{padding:10px 2px;border-radius:10px;text-align:center;text-decoration:none;color:var(--muted);font-weight:700;font-size:.88rem;white-space:nowrap}
-/* Dersler */
-.ex{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
-.ex:first-of-type{border-top:0;padding-top:0}
-.exes{font-family:var(--f-display);font-weight:700;font-size:1.15rem;line-height:1.3}
-.lrow{font:inherit;text-align:left;width:100%;min-height:58px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;touch-action:manipulation;display:grid;grid-template-columns:2.2rem minmax(0,1fr) auto;gap:10px;align-items:center}
-.lrow:disabled{opacity:.55;cursor:default}
-.lrow .n{font-family:var(--f-mono);font-weight:700;color:var(--muted)}
-.lrow small{display:block;color:var(--muted);font-size:.8rem}
-.lrow.cur{border-color:var(--accent);background:var(--accent-soft)}
-.lrows{display:flex;flex-direction:column;gap:8px}
 /* Kelime sekmesi */
 .big{font-family:var(--f-display);font-size:2rem;line-height:1.2;font-weight:800;overflow-wrap:anywhere}
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -157,26 +147,25 @@ ul.plain{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:6px
 <div class="wrap" id="app"></div>
 <div id="tabs"></div>
 <script src="bank.js"></script>
-<script src="lessons.js"></script>
 <script src="vocab.js"></script>
 <script src="kelime.js"></script>
 <script>
 "use strict";
 /* ================= Sabitler ================= */
-const TOPICS=["Temel ve sayılar","İsim ve sıfat","Ser, estar, tener","Fiil çekimi","Soru ve cümle yapısı","Edat ve zaman","Geçmiş zaman"];
+const TOPICS=["Zamanlar","Edatlar","Artikel ve miktar","Kelime","Fiil kalıpları","Modal ve koşul","Cümle yapıları"];
 const LV=["","A1","A2","B1","B2","C1"];
-const KEY="gunluk-ispanyolca-v1", UNDO=KEY+"-undo";
+const KEY="gunluk-ingilizce-v2", UNDO=KEY+"-undo";
 const INTERVALS=[1,2,4,7,14];        /* kutu 1..5: kaç gün sonra tekrar */
-const DAILY=10, MIN_NEW=2, PASS=0.7, DAY=864e5;   /* günlük sette en az MIN_NEW yeni soru kalır, gerisi tekrara ayrılır */
+const DAILY=10, MIN_NEW=2, TEST_N=15, DAY=864e5;   /* günlük sette en az MIN_NEW yeni soru kalır, gerisi tekrara ayrılır */
 
 /* ================= Durum ================= */
 function today(){const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY);}
 function fmtDay(d){try{return new Date(d*DAY).toLocaleDateString("tr-TR",{day:"numeric",month:"long",timeZone:"UTC"});}catch(e){return String(d);}}
 function isoDay(d){return new Date(d*DAY).toISOString().slice(0,10);}
-function fresh(){return{v:1,placed:true,est:1,les:{},lastTest:null,levels:[],stats:{},hist:{},cards:{},dailyDone:-1,miss:[],flags:{},packs:[],lastBackup:0,sessions:0,tests:0,hideInstall:false,
+function fresh(){return{v:2,placed:false,est:null,lastTest:null,levels:[],stats:{},hist:{},cards:{},dailyDone:-1,miss:[],flags:{},packs:[],lastBackup:0,sessions:0,tests:0,hideInstall:false,
   vcards:{},vhist:{},vflags:{},vpacks:[],vpace:5,vfrom:null,vdone:-1,vsess:0,vknow:[],vlisten:true};}
 function norm(s){const f=fresh();for(const k in f){if(s[k]===undefined||(s[k]===null&&f[k]!==null))s[k]=f[k];}
-  ["stats","hist","cards","flags","les","vcards","vhist","vflags"].forEach(k=>{if(!s[k]||typeof s[k]!=="object"||Array.isArray(s[k]))s[k]=f[k];});
+  ["stats","hist","cards","flags","vcards","vhist","vflags"].forEach(k=>{if(!s[k]||typeof s[k]!=="object"||Array.isArray(s[k]))s[k]=f[k];});
   ["levels","miss","packs","vpacks","vknow"].forEach(k=>{if(!Array.isArray(s[k]))s[k]=f[k];});return s;}
 function load(){try{const t=localStorage.getItem(KEY);if(!t)return null;const s=JSON.parse(t);return s&&typeof s==="object"&&s.cards&&s.stats?norm(s):null;}catch(e){return null;}}
 let SAVE_ERR=false;
@@ -188,17 +177,12 @@ let _Q=null,_M=null;
 function qs(){if(!_Q){_Q=BANK.concat(S.packs);_M={};_Q.forEach(x=>{_M[x.id]=x;});}return _Q;}
 function byId(id){qs();return _M[id];}
 function dirty(){_Q=null;_M=null;if(typeof vdirty==="function")vdirty();}
-function lesDone(id){const l=S.les[id];return !!(l&&l.done);}
-function nDone(){return LESSONS.filter(l=>lesDone(l.id)).length;}
-function lesIndex(id){return LESSONS.findIndex(l=>l.id===id);}
-function lesNext(){return LESSONS.find(l=>!lesDone(l.id));}
-function elig(x){if(x.les)return lesDone(x.les);const need=x.lvl<=1?5:x.lvl===2?16:24;return nDone()>=need;}
-function usable(x){return !!x&&!S.flags[x.id]&&elig(x);}
+function usable(x){return x&&!S.flags[x.id];}
 
 function validQ(x){
   if(!x||typeof x!=="object")return false;
   const ok=(s,m)=>typeof s==="string"&&s.trim().length>0&&s.length<=m;
-  return Number.isInteger(x.lvl)&&x.lvl>=1&&x.lvl<=5&&TOPICS.includes(x.topic)&&ok(x.text,300)&&x.text.split("___").length<=2
+  return Number.isInteger(x.lvl)&&x.lvl>=1&&x.lvl<=5&&TOPICS.includes(x.topic)&&ok(x.text,300)&&x.text.split("___").length===2
     &&Array.isArray(x.opts)&&x.opts.length===4&&x.opts.every(o=>ok(o,80))&&new Set(x.opts.map(o=>o.trim().toLowerCase())).size===4
     &&Number.isInteger(x.a)&&x.a>=0&&x.a<=3&&ok(x.why,400)&&ok(x.tr,300)&&Array.isArray(x.otr)&&x.otr.length===4&&x.otr.every(o=>ok(o,80));
 }
@@ -237,31 +221,35 @@ function apply(l,firstTest){stat(l.topic,l.ok);updateCard(l.id,l.ok,firstTest);i
 function applyFree(l){/* Serbest pratikte doğru cevap aralığı uzatmaz, yanlış yarına tekrar ekler. */
   stat(l.topic,l.ok);if(!S.cards[l.id]||!l.ok)updateCard(l.id,l.ok,false);if(!l.ok)addMiss(l);}
 
-/* ================= Soru nesnesi ================= */
-let QZ=null,LES=null;
+/* ================= Seviye testi (uyarlanabilir) ================= */
+let QZ=null;
 function mk(x){return{q:x,order:shuffle([0,1,2,3]),picked:null,tr:false};}
-
-/* ================= Dersler ================= */
-function lesQs(id){return qs().filter(x=>x.les===id&&!S.flags[x.id]);}
-function startLessonQuiz(id){
-  const items=shuffle(lesQs(id));if(!items.length)return;
-  LES=null;QZ={kind:"lesson",les:id,items,i:0,log:[],total:items.length,done:false};QZ.cur=mk(items[0]);render();
-}
-function finishLesson(){
-  const id=QZ.les,n=QZ.log.length,c=QZ.log.filter(l=>l.ok).length,p=n?c/n:0;
-  const rec=S.les[id]=S.les[id]||{done:false,best:0,tries:0};
-  rec.tries++;rec.best=Math.max(rec.best,Math.round(p*100));rec.d=today();
-  QZ.passed=p>=PASS;
-  if(QZ.passed){
-    const first=!rec.done;rec.done=true;
-    if(first){QZ.log.forEach(l=>{if(!S.cards[l.id])S.cards[l.id]=l.ok?{box:2,due:today()+INTERVALS[1]}:{box:1,due:today()+1};});QZ.firstPass=true;}
-    S.est=nDone()>=16?2:1;
+function nextTestQ(qz){
+  const asked=new Set(qz.log.map(l=>l.id));
+  const cnt={};qz.log.forEach(l=>{cnt[l.topic]=(cnt[l.topic]||0)+1;});
+  for(let d=0;d<5;d++){
+    const lvls=d?[qz.lvl-d,qz.lvl+d]:[qz.lvl];
+    for(const lv of lvls){
+      if(lv<1||lv>5)continue;
+      const pool=shuffle(qs().filter(x=>x.lvl===lv&&!asked.has(x.id)&&usable(x)));
+      if(pool.length){pool.sort((a,b)=>((S.cards[a.id]?1:0)-(S.cards[b.id]?1:0))||((cnt[a.topic]||0)-(cnt[b.topic]||0)));return pool[0];}
+    }
   }
+  return null;
+}
+function startTest(){QZ={kind:"test",log:[],lvl:2,i:0,total:TEST_N,done:false};QZ.cur=mk(nextTestQ(QZ));render();}
+function finishTest(){
+  const last=QZ.log.slice(-10);
+  const mean=last.reduce((s,l)=>s+l.lvl,0)/last.length;
+  S.est=Math.max(1,Math.min(5,Math.round(mean*2)/2));
+  QZ.log.forEach(l=>apply(l,true));
+  S.placed=true;S.tests++;S.lastTest=today();S.levels.push({d:today(),est:S.est});S.levels=S.levels.slice(-30);
   save();QZ.done=true;render();
 }
+
 /* ================= Günlük set ================= */
 function pickFresh(n,exclude){
-  const lvl=S.est||1;
+  const lvl=S.est||2;
   const pool=qs().filter(x=>!S.cards[x.id]&&usable(x)&&!(exclude&&exclude.has(x.id)));
   const res=[];
   for(let k=0;k<n;k++){
@@ -300,7 +288,7 @@ function finishDaily(){S.sessions++;S.dailyDone=today();save();QZ.done=true;rend
 
 /* ================= Serbest pratik ================= */
 function nextFree(){
-  const lvl=S.est||1;
+  const lvl=S.est||2;
   const recent=QZ.log.slice(-6).map(l=>l.id);
   const asked=new Set(QZ.log.map(l=>l.id));
   const seen=Object.keys(S.cards).map(byId).filter(x=>usable(x)&&!recent.includes(x.id));
@@ -325,13 +313,17 @@ function pick(pos){
   c.picked=pos;const real=c.order[pos];const ok=real===c.q.a;
   const l={id:c.q.id,lvl:c.q.lvl,topic:c.q.topic,ok,picked:c.q.opts[real],isNew:!S.cards[c.q.id]};
   QZ.log.push(l);
-  if(QZ.kind==="lesson"){stat(l.topic,l.ok);if(!l.ok)addMiss(l);save();render(true);}
+  if(QZ.kind==="test"){QZ.lvl=Math.max(1,Math.min(5,QZ.lvl+(ok?1:-1)));render(true);setTimeout(advance,320);}
   else{if(QZ.kind==="free")applyFree(l);else apply(l,false);save();render(true);}
 }
 function advance(){
   if(!QZ)return;
   if(QZ.kind==="free"){QZ.i=QZ.log.length;QZ.cur=mk(nextFree());render();return;}
-  QZ.i++;if(QZ.i>=QZ.items.length){(QZ.kind==="lesson"?finishLesson:finishDaily)();return;}QZ.cur=mk(QZ.items[QZ.i]);
+  if(QZ.kind==="test"){
+    if(QZ.log.length>=QZ.total){finishTest();return;}
+    const nq=nextTestQ(QZ);if(!nq){finishTest();return;}
+    QZ.i=QZ.log.length;QZ.cur=mk(nq);
+  }else{QZ.i++;if(QZ.i>=QZ.items.length){finishDaily();return;}QZ.cur=mk(QZ.items[QZ.i]);}
   render();
 }
 function toggleFlag(){
@@ -342,9 +334,10 @@ function toggleFlag(){
 
 /* ================= Claude özeti ve paket içe aktarma ================= */
 function claudeSummary(){
-  const total=qs().length,seen=Object.keys(S.cards).length,nd=nDone();
+  const t=today();
+  const total=qs().length,seen=Object.keys(S.cards).length;
+  const lv=S.levels.slice(-5).map(l=>fmtDay(l.d)+": "+levelLabel(l.est)).join("; ")||"henüz ölçüm yok";
   const tot={n:0,c:0};TOPICS.forEach(x=>{const r=win(x,0,13);tot.n+=r.n;tot.c+=r.c;});
-  const lessons=LESSONS.map((l,i)=>{const r=S.les[l.id];return (i+1)+". "+l.title+" ("+LV[l.lvl]+"): "+(r&&r.done?"tamam, en iyi %"+r.best:r&&r.tries?"denedim, en iyi %"+r.best:i===nd?"sıradaki":"henüz değil");}).join("\n");
   const lines=TOPICS.map(x=>{
     const a=win(x,0,13),b=win(x,14,41),all=accAll(x),tr=trend(x);
     let s="- "+x+": "+(a.n?"son 14 gün "+pct(a.c/a.n)+" ("+a.n+" cevap)":"son 14 günde cevap yok");
@@ -355,23 +348,21 @@ function claudeSummary(){
   }).join("\n");
   const miss=S.miss.slice(0,8).map(m=>{const x=byId(m.id);return x?"- ["+x.topic+", "+LV[x.lvl]+"] "+x.text+" → doğrusu \""+x.opts[x.a]+"\", ben \""+m.picked+"\" seçtim":null;}).filter(Boolean).join("\n");
   const flagged=Object.keys(S.flags).map(byId).filter(Boolean).slice(0,10).map(x=>"- ["+x.topic+", "+LV[x.lvl]+"] "+x.text+" (seçenekler: "+x.opts.join(" / ")+"; uygulamadaki cevap: "+x.opts[x.a]+")").join("\n");
-  return "Ben Türkçe konuşan biriyim ve Latin Amerika İspanyolcası öğreniyorum (sıfırdan başladım; vosotros yok, ustedes kullanılır). Aşağıda uygulamamın ilerleme özeti var. Buna göre bana yeni bir soru paketi hazırla.\n\n"
-   +"DURUM\n- Tamamladığım ders: "+nd+"/"+LESSONS.length+".\n"
+  return "Ben Türkçe konuşan biriyim ve İngilizce öğreniyorum. Aşağıda uygulamamın ilerleme özeti var. Buna göre bana yeni bir soru paketi hazırla.\n\n"
+   +"DURUM\n- Tahmini seviyem: "+(S.placed?levelLabel(S.est):"henüz ölçülmedi")+(S.lastTest!=null?" (son ölçüm: "+fmtDay(S.lastTest)+")":"")+". Son ölçümler: "+lv+".\n"
    +"- Soru bankası sürümü "+(typeof BANK_VERSION!=="undefined"?BANK_VERSION:1)+", toplam "+total+" soru; bunlardan "+seen+" tanesini gördüm.\n"
    +"- Son 14 günde toplam "+(tot.n?pct(tot.c/tot.n)+" doğru ("+tot.n+" cevap)":"cevap yok")+".\n\n"
-   +"DERSLER\n"+lessons+"\n\n"
    +"KONULARA GÖRE\n"+lines+"\n"
    +(miss?"\nSON HATALARIM\n"+miss+"\n":"")
    +(flagged?"\nHATALI BULDUĞUM SORULAR (düzeltilmiş hallerini de pakete ekle)\n"+flagged+"\n":"")
-   +"\nİSTEDİĞİM\n1. 40 yeni soru yaz. Yalnızca tamamladığım derslerin konularından yaz. Gerilediğim konularda daha kolay, yükseldiğim konularda daha zor sorular koy. Son hatalarıma benzer ama farklı cümleler kullan.\n"
-   +"2. Latin Amerika İspanyolcası kullan (ustedes, carro/auto, computadora, celular gibi).\n"
-   +"3. Her soruda yalnızca bir seçenek doğru olsun. Başka bir seçenek de kabul edilebiliyorsa soruyu yeniden yaz. Emin olmadığın hiçbir bilgiyi yazma.\n"
-   +"4. Cevabı yalnızca bir JSON listesi olarak, tek bir kod bloğu içinde ver. Başka metin ekleme.\n\n"
+   +"\nİSTEDİĞİM\n1. 40 yeni soru yaz. Gerilediğim konularda seviyeyi bir basamak aşağı çek ve pekiştirici sorular yaz, yükseldiğim konularda seviyeyi yukarı çıkar. Son hatalarıma benzer ama farklı cümleler kullan.\n"
+   +"2. Her soruda yalnızca bir seçenek doğru olsun. Başka bir seçenek de kabul edilebiliyorsa soruyu yeniden yaz.\n"
+   +"3. Cevabı yalnızca bir JSON listesi olarak, tek bir kod bloğu içinde ver. Başka metin ekleme.\n\n"
    +"FORMAT (her soruda tam olarak şu alanlar olsun):\n"
-   +"{\"lvl\":1,\"topic\":\"Ser, estar, tener\",\"text\":\"Mi hermano ___ en México.\",\"opts\":[\"está\",\"es\",\"están\",\"soy\"],\"a\":0,\"why\":\"Yer bildirmek için estar kullanılır.\",\"tr\":\"Kardeşim Meksika'da.\",\"otr\":[\"estar (o)\",\"ser (o)\",\"estar (onlar)\",\"ser (ben)\"]}\n"
-   +"- lvl: 1=A1, 2=A2, 3=B1\n"
+   +"{\"lvl\":3,\"topic\":\"Edatlar\",\"text\":\"She is good ___ solving problems.\",\"opts\":[\"in\",\"on\",\"at\",\"with\"],\"a\":2,\"why\":\"good at = bir şeyde iyi olmak.\",\"tr\":\"Sorun çözmede çok iyi.\",\"otr\":[\"içinde\",\"üzerinde\",\"-de; good at kalıbı\",\"ile\"]}\n"
+   +"- lvl: 1=A1, 2=A2, 3=B1, 4=B2, 5=C1\n"
    +"- topic şunlardan biri olmalı: "+TOPICS.join(", ")+"\n"
-   +"- text: bir tane ___ (üç alt çizgi) içeren İspanyolca cümle (ya da boşluksuz kısa soru), en çok 300 karakter\n"
+   +"- text: tam bir tane ___ (üç alt çizgi) içeren İngilizce cümle, en çok 300 karakter\n"
    +"- opts: 4 farklı kısa seçenek; a: doğru seçeneğin sırası (0-3)\n"
    +"- why: kısa Türkçe açıklama; tr: tamamlanmış cümlenin Türkçesi; otr: her seçenek için kısa Türkçe karşılık (4 adet, opts ile aynı sırada)";
 }
@@ -391,10 +382,10 @@ function importPack(txt){
 }
 
 /* ================= Yedek ================= */
-function backupText(){return JSON.stringify({app:"gunluk-ispanyolca",v:2,at:new Date().toISOString(),state:S});}
+function backupText(){return JSON.stringify({app:"gunluk-ingilizce",v:2,at:new Date().toISOString(),state:S});}
 function parseBackup(txt){
   let o;try{o=JSON.parse(String(txt||"").trim());}catch(e){return{err:"Metin okunamadı. Yedeğin tamamını, baştan sona yapıştırdığından emin ol."};}
-  if(!o||o.app!=="gunluk-ispanyolca"||!o.state||typeof o.state!=="object"||!o.state.cards||!o.state.stats)return{err:"Bu bir Günlük İspanyolca yedeği gibi görünmüyor."};
+  if(!o||o.app!=="gunluk-ingilizce"||!o.state||typeof o.state!=="object"||!o.state.cards||!o.state.stats)return{err:"Bu bir Günlük İngilizce yedeği gibi görünmüyor."};
   const st=norm(o.state);
   st.packs=st.packs.filter(x=>validQ(x)&&typeof x.id==="string"&&x.id.length<40).map(x=>cleanQ(x,x.id));
   st.vpacks=st.vpacks.filter(x=>x&&typeof x.id==="string"&&x.id.length<40&&(x.k==="w"?validVW(x):x.k==="p"?validVP(x):false)).map(x=>x.k==="w"?cleanVW(x,x.id,Number.isInteger(x.r)?x.r:1001):cleanVP(x,x.id));
@@ -406,81 +397,61 @@ function copyText(btn,text,onOk,onFail){
 let MSG={pack:"",backup:"",restore:""},PK_TXT="",RS_TXT="",BK_SHOW="",PENDING=null,RESET_ARM=false;
 
 /* ================= Görünümler ================= */
+function retestHint(){
+  if(!S.placed)return "";
+  const t=today(),days=t-(S.lastTest==null?t:S.lastTest);
+  const tot={n:0,c:0};TOPICS.forEach(x=>{const r=win(x,0,13);tot.n+=r.n;tot.c+=r.c;});
+  if(tot.n>=25&&tot.c/tot.n>=0.85)return "Son 14 günde "+pct(tot.c/tot.n)+" doğru yaptın. Seviye testi seni bir basamak yukarı taşıyabilir.";
+  if(tot.n>=25&&tot.c/tot.n<0.5)return "Son 14 günde zorlandın. Seviye testi, soruları sana daha uygun seviyeye çekebilir.";
+  if(days>=28)return days+" gündür seviyeni ölçmedin. Yeniden ölçmek ister misin?";
+  return "";
+}
 function homeView(){
   let h="";
   if(SAVE_ERR)h+='<section class="card note"><h3>İlerleme kaydedilemiyor</h3><p>Tarayıcı veri kaydına izin vermiyor. Özel gezinme açıksa kapat. Yine de Daha fazla sekmesinden yedek alabilirsin.</p></section>';
   if(!standalone()&&!S.hideInstall){
-    h+='<section class="card note"><h3>Önce ana ekrana ekle</h3><p>Safari\'de Paylaş düğmesine, sonra <b>Ana Ekrana Ekle</b>\'ye dokun. Uygulamayı her zaman bu ikondan aç. Safari ile ikon verileri ayrı saklar, bu yüzden ilk dersi ikondan yap.</p><div class="row"><button class="btn small" data-act="hideinstall">Anladım</button></div></section>';
+    h+='<section class="card note"><h3>Önce ana ekrana ekle</h3><p>Safari\'de Paylaş düğmesine, sonra <b>Ana Ekrana Ekle</b>\'ye dokun. Uygulamayı her zaman bu ikondan aç. Safari ile ikon verileri ayrı saklar, bu yüzden ilk testi ikondan çöz.</p><div class="row"><button class="btn small" data-act="hideinstall">Anladım</button></div></section>';
   }
-  const nd=nDone(),next=lesNext(),dailyDone=S.dailyDone===today();
-  if(nd===0){
-    h+='<section class="card hero"><h2>İspanyolcaya sıfırdan başlıyoruz</h2><p class="muted">Önce ilk ders: alfabe ve okunuş. Okuması beş dakika sürer, ardından kısa bir alıştırma gelir. İspanyolca yazıldığı gibi okunan bir dil, başlangıç göründüğünden kolay.</p><div class="row"><button class="btn primary" data-act="lopen" data-id="'+LESSONS[0].id+'">1. dersi aç</button></div></section>';
-    h+=vHomeCard();
-    return h;
+  if(!S.placed){
+    return h+'<section class="card hero"><h2>Önce seviyeni ölçelim</h2><p class="muted">'+TEST_N+' soru, yaklaşık 5 dakika. Doğru bildikçe sorular zorlaşır, yanlış yaptıkça kolaylaşır. Sonunda seviyen ve zayıf konuların çıkar.</p><div class="row"><button class="btn primary" data-act="starttest">Testi başlat</button></div></section>';
   }
-  const weak=weakTopics(),d=buildDaily();
-  h+='<section class="card"><div class="levelbox"><div class="lvl">'+nd+'/'+LESSONS.length+'</div><div><div class="label">Ders ilerlemesi</div><p class="muted">'+(next?'Sıradaki: '+(lesIndex(next.id)+1)+'. '+esc(next.title):'Tüm dersleri tamamladın.')+'</p></div></div>'
-    +(weak.length?'<div><div class="label" style="margin-bottom:6px">Şu an en zayıf konuların</div><div class="chips">'+weak.map(x=>'<span class="chip">'+esc(x)+(accT(x)!=null?' · '+pct(accT(x)):'')+'</span>').join("")+'</div></div>':'')
-    +(next?'<div class="row"><button class="btn small" data-act="lopen" data-id="'+next.id+'">'+(S.les[next.id]&&S.les[next.id].tries?'Derse devam':'Sıradaki dersi aç')+'</button></div>':'')+'</section>';
+  const weak=weakTopics(),d=buildDaily(),hint=retestHint(),dailyDone=S.dailyDone===today();
+  h+='<section class="card"><div class="levelbox"><div class="lvl">'+levelLabel(S.est)+'</div><div><div class="label">Tahmini seviye</div><p class="muted">'+(S.lastTest!=null?fmtDay(S.lastTest)+' tarihli testin sonucu.':'')+'</p></div></div>'
+    +(weak.length?'<div><div class="label" style="margin-bottom:6px">Şu an en zayıf konuların</div><div class="chips">'+weak.map(t=>'<span class="chip">'+esc(t)+(accT(t)!=null?' · '+pct(accT(t)):'')+'</span>').join("")+'</div></div>':'')
+    +(hint?'<p class="muted">'+esc(hint)+'</p>':'')
+    +'<div class="row"><button class="btn small ghost" data-act="starttest">Seviyeyi yeniden ölç</button></div></section>';
   if(dailyDone){
     h+='<section class="card"><h3>Bugünkü set tamam</h3><p class="muted">Yarınki tekrarlar zamanı gelince açılır. İstersen şimdi serbest pratik yapabilirsin.</p></section>';
   }else if(d.items.length){
     h+='<section class="card hero"><div class="label">Bugünkü set</div><h2>'+d.items.length+' soru, yaklaşık '+Math.max(4,Math.round(d.items.length*1.2))+' dakika</h2>'
-      +'<p class="muted">'+d.nRev+' tekrar (öğrendiğin derslerden) · '+d.nNew+' yeni</p>'
+      +'<p class="muted">'+d.nRev+' tekrar (daha önce yanlış yaptıkların) · '+d.nNew+' yeni (zayıf konularından)</p>'
       +'<div class="row"><button class="btn primary" data-act="startdaily">Başla</button></div></section>';
   }
   h+=vHomeCard();
-  h+='<section class="card'+(dailyDone?' hero':'')+'"><h3>Serbest pratik</h3><p class="muted">İstediğin kadar, öğrendiğin derslerden. Doğru bilmek tekrar aralığını uzatmaz, yanlış yapmak yarına tekrar ekler.</p>'
+  h+='<section class="card'+(dailyDone?' hero':'')+'"><h3>Serbest pratik</h3><p class="muted">İstediğin kadar, seviyene uygun. Çoğunlukla öğrendiklerini pekiştirirsin, ara sıra yeni bir soru çıkar. Doğru bilmek tekrar aralığını uzatmaz, yanlış yapmak yarına tekrar ekler.</p>'
     +'<div class="row"><button class="btn primary" data-act="startfree">Pratik yap</button></div></section>';
-  if(S.sessions>0&&Date.now()-S.lastBackup>7*DAY){
+  if(S.sessions+S.tests>0&&Date.now()-S.lastBackup>7*DAY){
     h+='<section class="card note"><h3>Yedek zamanı</h3><p>'+(S.lastBackup?'Son yedeğin 7 günden eski.':'Henüz yedek almadın.')+' Daha fazla sekmesinden alabilirsin.</p></section>';
   }
   return h;
 }
 
-function dersView(){
-  const nd=nDone(),next=lesNext(),n=LESSONS.length;
-  let h='<section class="card hero"><div class="label">Ders ilerlemen</div><h2>'+nd+' / '+n+' ders tamam</h2>'
-    +'<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="'+n+'" aria-valuenow="'+nd+'"><i style="width:'+Math.round(nd/n*100)+'%;background:var(--accent-ink)"></i></div>'
-    +'<p class="muted">'+(next?'Sıradaki: '+(lesIndex(next.id)+1)+'. '+esc(next.title):'Tüm dersleri tamamladın. Daha fazla sekmesinden Claude ile yeni sorular ekleyebilirsin.')+'</p>'
-    +(next?'<div class="row"><button class="btn primary" data-act="lopen" data-id="'+next.id+'">'+(S.les[next.id]&&S.les[next.id].tries?'Derse devam':'Derse başla')+'</button></div>':'')+'</section>';
-  h+='<section class="card"><h2>Tüm dersler</h2><p class="muted">Her ders: kısa anlatım, örnekler, alıştırma. Alıştırmada %70 doğru yaparsan sıradaki ders açılır. Biten dersleri istediğin zaman tekrar okuyabilirsin.</p><div class="lrows">'
-    +LESSONS.map((L,i)=>{
-      const r=S.les[L.id],done=lesDone(L.id),open=i===0||lesDone(LESSONS[i-1].id),cur=!done&&open;
-      const st=done?'<span class="chip up">%'+r.best+'</span>':cur?'<span class="chip">sıradaki</span>':'<span class="muted">kilitli</span>';
-      return '<button class="lrow'+(cur?' cur':'')+'" data-act="lopen" data-id="'+L.id+'"'+(open?'':' disabled')+'><span class="n">'+String(i+1).padStart(2,"0")+'</span><span><b>'+esc(L.title)+'</b><small>'+esc(L.topic)+' · '+LV[L.lvl]+'</small></span>'+st+'</button>';
-    }).join("")+'</div></section>';
-  return h+(Object.keys(S.stats).length?statsView():'');
-}
-function statsView(){
-  const rows=weakOrder().map(x=>{
-    const s=S.stats[x],a=accT(x),tr=trend(x);
+function mapView(){
+  if(!S.placed)return '<section class="card"><h2>Haritan henüz boş</h2><p class="muted">Seviye testini bitirince konulara göre güçlü ve zayıf yönlerin burada görünür.</p><div class="row"><button class="btn primary" data-act="starttest">Testi başlat</button></div></section>';
+  const rows=weakOrder().map(t=>{
+    const s=S.stats[t],a=accT(t),tr=trend(t);
     const weak=s&&s.n>=2&&a<0.75;
-    return '<div class="trow"><div>'+esc(x)+(tr===1?' <span class="chip up">yükseliyor</span>':tr===-1?' <span class="chip down">geriliyor</span>':weak?' <span class="chip">zayıf</span>':'')+'</div>'
+    return '<div class="trow"><div>'+esc(t)+(tr===1?' <span class="chip up">yükseliyor</span>':tr===-1?' <span class="chip down">geriliyor</span>':weak?' <span class="chip">zayıf</span>':'')+'</div>'
       +'<div class="bar"><i class="'+(weak?'weak':'')+'" style="width:'+(a==null?0:Math.round(a*100))+'%"></i></div>'
       +'<div class="num">'+(a==null?'henüz yok':pct(a)+' · '+(s?s.n:0)+' soru')+'</div></div>';
   }).join("");
   const counts=[0,0,0,0,0];Object.values(S.cards).forEach(c=>{if(c.box>=1&&c.box<=5)counts[c.box-1]++;});
   const dueNow=Object.values(S.cards).filter(c=>c.due<=today()).length;
   const bx=counts.map((n,i)=>'<div class="bx"><b>'+n+'</b><span>Kutu '+(i+1)+'<br>'+INTERVALS[i]+' günde bir</span></div>').join("");
+  const lv=S.levels.slice(-6).reverse().map(l=>'<div class="trow" style="grid-template-columns:1fr auto"><div>'+esc(fmtDay(l.d))+'</div><div class="num">'+esc(levelLabel(l.est))+'</div></div>').join("");
   return '<section class="card"><h2>Konulara göre doğruluk</h2><p class="muted">Son 14 gün öncelikli. Yeterli cevap yoksa tüm zamanların ortalaması gösterilir.</p>'+rows+'</section>'
-    +'<section class="card"><h2>Tekrar kutuların</h2><p class="muted">Yanlış yaptığın soru 1. kutuya girer ve yarın tekrar gelir. Her doğru cevapta bir kutu ilerler, aralık uzar. Şu an tekrar sırası gelen: <b>'+dueNow+'</b>. Gördüğün soru: <b>'+Object.keys(S.cards).length+'</b> / '+qs().length+'.</p><div class="boxes">'+bx+'</div></section>';
-}
-
-function lessonView(){
-  const i=lesIndex(LES.id),L=LESSONS[i],nq=lesQs(L.id).length;
-  return '<div class="qtop"><button class="btn small ghost" data-act="lclose">Kapat</button><span class="tag">DERS '+(i+1)+' / '+LESSONS.length+' · '+LV[L.lvl]+'</span></div>'
-    +'<section class="card"><div class="tag">'+esc(L.topic)+'</div><h2>'+esc(L.title)+'</h2>'+L.p.map(x=>'<p>'+esc(x)+'</p>').join("")+'</section>'
-    +'<section class="card"><h3>Örnekler</h3>'+L.e.map((e,k)=>'<div class="ex"><div class="exes">'+esc(e[0])+'</div><div class="muted">'+esc(e[1])+'</div>'+(vSpeechOK()?'<button class="btn small" data-act="lspeak" data-k="'+k+'">Dinle</button>':'')+'</div>').join("")+'</section>'
-    +(L.t?'<section class="card note"><h3>Not</h3><p>'+esc(L.t)+'</p></section>':'')
-    +'<div class="row"><button class="btn primary" data-act="lquiz">Alıştırmaya geç ('+nq+' soru)</button></div>';
-}
-function lessonResult(){
-  const i=lesIndex(QZ.les),L=LESSONS[i],n=QZ.log.length,c=QZ.log.filter(l=>l.ok).length,nx=LESSONS[i+1];
-  const msg=QZ.passed?(QZ.firstPass?(nx?'Ders tamam. Sıradaki ders açıldı: '+esc(nx.title)+'. Bu dersin soruları artık günlük sete tekrar olarak girecek.':'Son dersi de tamamladın.'):'Bu ders zaten tamamdı. Güzel tekrar.'):'Geçmek için %'+Math.round(PASS*100)+' gerekiyordu. Dersi bir daha okuyup tekrar deneyebilirsin, acele yok.';
-  return '<section class="card hero"><h2>'+c+'/'+n+' doğru</h2><p class="muted">'+msg+'</p></section>'
-    +'<section class="card"><h2>Yanlışların</h2>'+missList(QZ.log)+'</section>'
-    +'<div class="row">'+(QZ.passed?'<button class="btn primary" data-act="done">Derslere dön</button>':'<button class="btn primary" data-act="lopen" data-id="'+L.id+'">Dersi tekrar oku</button><button class="btn ghost" data-act="done">Derslere dön</button>')+'</div>';
+    +'<section class="card"><h2>Tekrar kutuların</h2><p class="muted">Yanlış yaptığın soru 1. kutuya girer ve yarın tekrar gelir. Her doğru cevapta bir kutu ilerler, aralık uzar. Şu an tekrar sırası gelen: <b>'+dueNow+'</b>. Gördüğün soru: <b>'+Object.keys(S.cards).length+'</b> / '+qs().length+'.</p><div class="boxes">'+bx+'</div></section>'
+    +(lv?'<section class="card"><h2>Seviye geçmişin</h2>'+lv+'</section>':'');
 }
 
 function moreView(){
@@ -505,24 +476,24 @@ function moreView(){
     +'<h3 style="margin-top:6px">Yedekten geri yükle</h3>'
     +'<textarea id="rs" rows="4" placeholder="Yedek metnini buraya yapıştır">'+esc(RS_TXT)+'</textarea>'
     +'<div class="row"><input type="file" id="rf" accept="application/json,text/plain,.json,.txt"><button class="btn small" data-act="previewrestore">Önizle</button></div>'+m(MSG.restore)
-    +(PENDING?'<div class="why"><b>Yedek bulundu</b>Tarih: '+esc(PENDING.at?String(PENDING.at).slice(0,10):"bilinmiyor")+'<br>Tamamlanan ders: '+LESSONS.filter(l=>PENDING.state.les&&PENDING.state.les[l.id]&&PENDING.state.les[l.id].done).length+'<br>Gördüğü soru: '+Object.keys(PENDING.state.cards).length+' · eklenmiş paket sorusu: '+PENDING.state.packs.length+'<br>Kelime ve kalıp kartı: '+Object.keys(PENDING.state.vcards).length+' · eklenmiş kelime paketi: '+PENDING.state.vpacks.length+'<br><br>Geri yüklersen şu anki ilerlemenin yerine geçer. Bir adım geri alabilirsin.</div><div class="row"><button class="btn small primary" data-act="dorestore">Geri yükle</button><button class="btn small ghost" data-act="cancelrestore">Vazgeç</button></div>':'')
+    +(PENDING?'<div class="why"><b>Yedek bulundu</b>Tarih: '+esc(PENDING.at?String(PENDING.at).slice(0,10):"bilinmiyor")+'<br>Seviye: '+esc(PENDING.state.placed&&PENDING.state.est?levelLabel(PENDING.state.est):"ölçülmemiş")+'<br>Gördüğü soru: '+Object.keys(PENDING.state.cards).length+' · eklenmiş paket sorusu: '+PENDING.state.packs.length+'<br>Kelime ve kalıp kartı: '+Object.keys(PENDING.state.vcards).length+' · eklenmiş kelime paketi: '+PENDING.state.vpacks.length+'<br><br>Geri yüklersen şu anki ilerlemenin yerine geçer. Bir adım geri alabilirsin.</div><div class="row"><button class="btn small primary" data-act="dorestore">Geri yükle</button><button class="btn small ghost" data-act="cancelrestore">Vazgeç</button></div>':'')
     +(localStorage_has(UNDO)?'<div class="row"><button class="btn small ghost" data-act="undo">Son geri yüklemeyi geri al</button></div>':'')
     +'</section>'
     +'<section class="card"><h2>Hatalı işaretlediğin sorular</h2>'
     +(flagged.length?'<p class="muted">Bunlar artık sorulmuyor. Claude özetine de ekleniyor.</p>'+flagged.map(x=>'<div class="miss"><div>'+blankify(x.text)+'</div><div class="muted">Uygulamadaki cevap: '+esc(x.opts[x.a])+'</div><div class="row"><button class="btn small ghost" data-act="unflag" data-id="'+esc(x.id)+'">İşareti kaldır</button></div></div>').join(""):'<p class="muted">Henüz yok. Bir soruyu cevapladıktan sonra "Bu soru hatalı" diyerek işaretleyebilirsin.</p>')
     +'</section>'
-    +'<section class="card"><h2>Nasıl çalışır</h2><ul class="plain"><li><b>Dersler:</b> '+LESSONS.length+' kısa ders, sırayla açılır. Her ders: anlatım, örnekler, alıştırma. %70 doğru yaparsan sıradaki ders açılır.</li>'
-    +'<li><b>Günlük set:</b> '+DAILY+' soru. Öğrendiğin derslerden tekrar sırası gelenler, sonra pekiştirme.</li>'
+    +'<section class="card"><h2>Nasıl çalışır</h2><ul class="plain"><li><b>Seviye testi:</b> '+TEST_N+' soru. Doğrulara göre zorluk yukarı, yanlışlara göre aşağı iner. Son 10 sorunun ortalama zorluğu seviyeni verir.</li>'
+    +'<li><b>Günlük set:</b> '+DAILY+' soru. Önce tekrar sırası gelen sorular, sonra zayıf konularından yeni sorular.</li>'
     +'<li><b>Tekrar:</b> Yanlış soru yarın, doğru olursa 2, 4, 7 ve 14 gün sonra tekrar gelir.</li>'
     +'<li><b>Serbest pratik:</b> Günlük setten bağımsız, sınırsız. Çoğu pekiştirme, ara sıra yeni soru.</li>'
-    +'<li><b>Kelime sekmesi:</b> yaklaşık 400 çekirdek kelime ve günlük kalıplar. Derslerden bağımsız, istediğin zaman başlayabilirsin. Yeni kart önce tanıtılır, sonda kısa bir soruyla pekiştirilir. Tekrarlar kart, eşleştirme, çoktan seçmeli, boşluk doldurma ve dinleme egzersizleriyle gelir. Aralıklı tekrar mantığı aynıdır.</li>'
+    +'<li><b>Kelime sekmesi:</b> 1000 sık kelime ve günlük kalıplar. Yeni kart önce tanıtılır, sonda kısa bir soruyla pekiştirilir. Tekrarlar kart, eşleştirme, çoktan seçmeli, boşluk doldurma ve dinleme egzersizleriyle gelir. Aralıklı tekrar mantığı aynıdır.</li>'
     +'<li><b>Gerileme ve ilerleme:</b> Konu doğruluğu son 14 güne göre hesaplanır. Gerilediğin konu daha sık gelir.</li>'
     +'<li><b>Çevrimdışı:</b> Ana ekrandaki ikondan açtığında internet gerekmez.</li></ul></section>'
     +'<section class="card"><h2>Sıfırla</h2><p class="muted">Tüm ilerlemeni siler. Önce yedek almanı öneririm.</p><div class="row">'
     +(RESET_ARM?'<button class="btn small danger" data-act="reset">Evet, her şeyi sil</button><button class="btn small ghost" data-act="resetcancel">Vazgeç</button>':'<button class="btn small ghost" data-act="resetarm">Sıfırla</button>')
     +'</div></section>';
 }
-const TEMA_KEY="gunluk-ispanyolca-tema";
+const TEMA_KEY="gunluk-ingilizce-tema";
 function temaNow(){const t=document.documentElement.getAttribute("data-tema");return t==="yumusak"||t==="gece"?t:"klasik";}
 function setTema(v){
   if(v==="yumusak"||v==="gece")document.documentElement.setAttribute("data-tema",v);else document.documentElement.removeAttribute("data-tema");
@@ -536,12 +507,12 @@ function quizHead(){
     return '<div class="qtop"><button class="btn small ghost" data-act="'+(QZ.done?'done':'finishfree')+'">'+(QZ.done?'Kapat':'Bitir')+'</button><span class="tag">SERBEST PRATİK'+(QZ.done?'':' · '+QZ.log.length+' cevap')+'</span></div>';
   }
   const n=QZ.total,done=QZ.done?n:QZ.i;
-  return '<div class="qtop"><button class="btn small ghost" data-act="quit">'+(QZ.done?'Kapat':'Çık')+'</button><span class="tag">'+(QZ.kind==="lesson"?'DERS '+(lesIndex(QZ.les)+1)+' ALIŞTIRMASI':'GÜNLÜK SET')+(QZ.done?'':' · '+(QZ.i+1)+'/'+n)+'</span></div>'
+  return '<div class="qtop"><button class="btn small ghost" data-act="quit">'+(QZ.done?'Kapat':'Çık')+'</button><span class="tag">'+(QZ.kind==="test"?'SEVİYE TESTİ':'GÜNLÜK SET')+(QZ.done?'':' · '+(QZ.i+1)+'/'+n)+'</span></div>'
     +'<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="'+n+'" aria-valuenow="'+done+'"><i style="width:'+Math.round(done/n*100)+'%"></i></div>';
 }
 function quizView(){
-  if(QZ.done)return QZ.kind==="lesson"?lessonResult():QZ.kind==="free"?freeResult():dailyResult();
-  const c=QZ.cur,x=c.q,answered=c.picked!==null,fb=true;
+  if(QZ.done)return QZ.kind==="test"?testResult():QZ.kind==="free"?freeResult():dailyResult();
+  const c=QZ.cur,x=c.q,answered=c.picked!==null,fb=QZ.kind!=="test";
   let h='<section class="card"><div class="tag">'+esc(x.topic)+(fb?' · '+LV[x.lvl]:'')+'</div><div class="qtext">'+blankify(x.text)+'</div><div class="opts">';
   c.order.forEach((real,pos)=>{
     let cls="opt";
@@ -550,9 +521,9 @@ function quizView(){
   });
   h+='</div>';
   if(answered&&fb){
-    const ok=c.order[c.picked]===x.a,last=(QZ.kind==="daily"||QZ.kind==="lesson")&&QZ.i+1>=QZ.items.length;
+    const ok=c.order[c.picked]===x.a,last=QZ.kind==="daily"&&QZ.i+1>=QZ.items.length;
     h+='<div class="why"><b>'+(ok?'Doğru':'Doğrusu: '+esc(x.opts[x.a]))+'</b>'+esc(x.why)+(c.tr?'<div class="trline"><b>Türkçesi</b>'+esc(x.tr)+'</div>':'')+'</div>'
-      +'<div class="row"><button class="btn" data-act="tr">'+(c.tr?'Türkçeyi gizle':'Türkçesini göster')+'</button>'+(vSpeechOK()&&x.text.indexOf("___")>=0?'<button class="btn" data-act="qspeak">Dinle</button>':'')+'<button class="btn primary" data-act="next">'+(last?'Bitir':'Sonraki')+'</button></div>'
+      +'<div class="row"><button class="btn" data-act="tr">'+(c.tr?'Türkçeyi gizle':'Türkçesini göster')+'</button><button class="btn primary" data-act="next">'+(last?'Bitir':'Sonraki')+'</button></div>'
       +'<button class="flag'+(S.flags[x.id]?' on':'')+'" data-act="flag">'+(S.flags[x.id]?'Hatalı olarak işaretlendi (geri almak için dokun)':'Bu soru hatalı')+'</button>';
   }
   return h+'</section>';
@@ -562,6 +533,15 @@ function missList(log){
   if(!wrong.length)return '<p class="muted">Hiç yanlışın yok.</p>';
   return wrong.map(l=>{const x=byId(l.id);if(!x)return "";
     return '<div class="miss"><div>'+blankify(x.text)+'</div><div class="muted">'+esc(x.tr)+'</div><div class="muted">Sen: '+esc(l.picked)+' · Doğrusu: <b style="color:var(--good)">'+esc(x.opts[x.a])+'</b></div><div>'+esc(x.why)+'</div></div>';}).join("");
+}
+function testResult(){
+  const byT={};QZ.log.forEach(l=>{const o=byT[l.topic]=byT[l.topic]||{n:0,c:0};o.n++;if(l.ok)o.c++;});
+  const rows=TOPICS.filter(t=>byT[t]).map(t=>'<div class="trow"><div>'+esc(t)+'</div><div class="bar"><i style="width:'+Math.round(byT[t].c/byT[t].n*100)+'%"></i></div><div class="num">'+byT[t].c+'/'+byT[t].n+'</div></div>').join("");
+  const nW=QZ.log.filter(l=>!l.ok).length;
+  return '<section class="card hero"><div class="levelbox"><div class="lvl">'+levelLabel(S.est)+'</div><div><div class="label">Tahmini seviyen</div><p>'+QZ.log.filter(l=>l.ok).length+'/'+QZ.log.length+' doğru</p></div></div></section>'
+    +'<section class="card"><h2>Konulara göre</h2>'+rows+'<p class="muted">Her konuda yalnızca 2-3 soru soruldu. Bu kesin bir hüküm değil, başlangıç tahmini. Alıştırmalar ilerledikçe netleşir.</p></section>'
+    +'<section class="card"><h2>Yanlışların</h2><p class="muted">'+(nW?'Bunlar bugünkü sete tekrar olarak eklendi.':'')+'</p>'+missList(QZ.log)+'</section>'
+    +'<div class="row"><button class="btn primary" data-act="done">Bugünkü sete geç</button></div>';
 }
 function dailyResult(){
   const c=QZ.log.filter(l=>l.ok).length,t=today();
@@ -592,18 +572,12 @@ function render(keep){
     if(!keep){try{window.scrollTo(0,0);}catch(e){}}
     return;
   }
-  if(LES){
-    document.body.classList.add("noTabs");tabs.innerHTML="";
-    app.innerHTML=lessonView();
-    if(!keep){try{window.scrollTo(0,0);}catch(e){}}
-    return;
-  }
   document.body.classList.remove("noTabs");
   const t=(id,name)=>'<a href="#'+id+'"'+(V===id?' aria-current="page"':'')+'>'+name+'</a>';
-  app.innerHTML='<div class="top"><div class="brand">Günlük İspanyolca<small>10–15 dk</small></div></div>'+(V==="dersler"?dersView():V==="daha"?moreView():V==="kelime"?vHomeView():homeView());
-  tabs.innerHTML='<div class="tabbar"><nav aria-label="Bölümler">'+t("bugun","Bugün")+t("dersler","Dersler")+t("kelime","Kelime")+t("daha","Daha fazla")+'</nav></div>';
+  app.innerHTML='<div class="top"><div class="brand">Günlük İngilizce<small>10–15 dk</small></div></div>'+(V==="harita"?mapView():V==="daha"?moreView():V==="kelime"?vHomeView():homeView());
+  tabs.innerHTML='<div class="tabbar"><nav aria-label="Bölümler">'+t("bugun","Bugün")+t("kelime","Kelime")+t("harita","Harita")+t("daha","Daha fazla")+'</nav></div>';
 }
-function route(){const h=(location.hash||"").replace("#","");V=["bugun","dersler","kelime","daha"].includes(h)?h:"bugun";render();}
+function route(){const h=(location.hash||"").replace("#","");V=["bugun","kelime","harita","daha"].includes(h)?h:"bugun";render();}
 
 /* ================= Olaylar ================= */
 function flashBtn(btn,m){const o=btn.textContent;btn.textContent=m;setTimeout(()=>{btn.textContent=o;},1800);}
@@ -611,11 +585,7 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("[data-act]");if(!t)return;
   const a=t.dataset.act;
   if(a.indexOf("v:")===0){vClick(a.slice(2),t);return;}
-  if(a==="lopen"){const i=lesIndex(t.dataset.id);if(i>=0&&(i===0||lesDone(LESSONS[i-1].id))){QZ=null;LES={id:t.dataset.id};render();}}
-  else if(a==="lclose"){LES=null;render();}
-  else if(a==="lquiz")startLessonQuiz(LES.id);
-  else if(a==="lspeak"){vSpeak(LESSONS[lesIndex(LES.id)].e[+t.dataset.k][0]);}
-  else if(a==="qspeak"){const c=QZ&&QZ.cur;if(c)vSpeak(c.q.text.replace("___",c.q.opts[c.q.a]));}
+  if(a==="starttest")startTest();
   else if(a==="startdaily")startDaily();
   else if(a==="startfree")startFree();
   else if(a==="finishfree")finishFree();
@@ -638,10 +608,10 @@ document.addEventListener("click",e=>{
       ()=>{BK_SHOW=txt;MSG.backup={k:"bad",t:"Otomatik kopyalama çalışmadı."};render();});
   }
   else if(a==="sharebackup"){
-    const txt=backupText(),name="ispanyolca-yedek-"+isoDay(today())+".json";
+    const txt=backupText(),name="ingilizce-yedek-"+isoDay(today())+".json";
     (async()=>{
       try{const file=new File([txt],name,{type:"application/json"});
-        if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"İspanyolca yedek"});S.lastBackup=Date.now();save();MSG.backup={k:"ok",t:"Yedek paylaşıldı."};render();return;}
+        if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"İngilizce yedek"});S.lastBackup=Date.now();save();MSG.backup={k:"ok",t:"Yedek paylaşıldı."};render();return;}
       }catch(err){if(err&&err.name==="AbortError")return;}
       MSG.backup={k:"bad",t:"Bu cihaz dosya paylaşımını desteklemiyor. Yedeği kopyala yolunu kullan."};render();
     })();

@@ -1,7 +1,7 @@
-/* Günlük İspanyolca, çevrimdışı önbellek.
+/* Günlük İngilizce, çevrimdışı önbellek.
    Önce önbellekten yanıt verir, arka planda günceller. Dosyalar değişince CACHE adını artır. */
-const CACHE = "gunluk-ispanyolca-v1";
-const FILES = ["./", "index.html", "bank.js", "lessons.js", "vocab.js", "kelime.js", "manifest.webmanifest", "apple-touch-icon.png", "icon-512.png"];
+const CACHE = "gunluk-ingilizce-v4";
+const FILES = ["./", "index.html", "bank.js", "vocab.js", "kelime.js", "manifest.webmanifest", "apple-touch-icon.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

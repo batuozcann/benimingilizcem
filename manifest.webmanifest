@@ -1,25 +1,16 @@
 {
-  "name": "Günlük İspanyolca",
-  "short_name": "İspanyolca",
-  "description": "Günde 10-15 dakikalık İspanyolca (Latin Amerika). Çevrimdışı çalışır.",
+  "name": "Günlük İngilizce",
+  "short_name": "İngilizce",
+  "description": "Günde 10-15 dakikalık İngilizce alıştırması. Çevrimdışı çalışır.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F6F1EC",
-  "theme_color": "#C2410C",
+  "background_color": "#F1F4F9",
+  "theme_color": "#2347F5",
   "lang": "tr",
   "icons": [
-    {
-      "src": "apple-touch-icon.png",
-      "sizes": "180x180",
-      "type": "image/png"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
+    {"src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
   ]
 }
