@@ -128,8 +128,16 @@ ul.plain{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:6px
 
 .tabbar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);
   padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
-.tabbar nav{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-.tabbar a{padding:10px 6px;border-radius:10px;text-align:center;text-decoration:none;color:var(--muted);font-weight:700;font-size:.95rem}
+.tabbar nav{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.tabbar a{padding:10px 2px;border-radius:10px;text-align:center;text-decoration:none;color:var(--muted);font-weight:700;font-size:.88rem;white-space:nowrap}
+/* Kelime sekmesi */
+.big{font-family:var(--f-display);font-size:2rem;line-height:1.2;font-weight:800;overflow-wrap:anywhere}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mcol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.mt{font:inherit;font-weight:600;min-height:52px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere;text-align:center}
+.mt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.mt.ok{border-color:var(--good);background:var(--good-bg);color:var(--good);opacity:.8}
+.mt.no{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
 .tabbar a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
 @media (max-width:420px){.trow{grid-template-columns:1fr auto}.trow .bar{grid-column:1/-1;order:3}.qtext{font-size:1.3rem}}
 @media (prefers-reduced-motion:no-preference){.prog i,.bar i{transition:width .3s ease}}
@@ -139,6 +147,8 @@ ul.plain{margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:6px
 <div class="wrap" id="app"></div>
 <div id="tabs"></div>
 <script src="bank.js"></script>
+<script src="vocab.js"></script>
+<script src="kelime.js"></script>
 <script>
 "use strict";
 /* ================= Sabitler ================= */
@@ -152,10 +162,11 @@ const DAILY=10, MIN_NEW=2, TEST_N=15, DAY=864e5;   /* günlük sette en az MIN_N
 function today(){const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY);}
 function fmtDay(d){try{return new Date(d*DAY).toLocaleDateString("tr-TR",{day:"numeric",month:"long",timeZone:"UTC"});}catch(e){return String(d);}}
 function isoDay(d){return new Date(d*DAY).toISOString().slice(0,10);}
-function fresh(){return{v:2,placed:false,est:null,lastTest:null,levels:[],stats:{},hist:{},cards:{},dailyDone:-1,miss:[],flags:{},packs:[],lastBackup:0,sessions:0,tests:0,hideInstall:false};}
+function fresh(){return{v:2,placed:false,est:null,lastTest:null,levels:[],stats:{},hist:{},cards:{},dailyDone:-1,miss:[],flags:{},packs:[],lastBackup:0,sessions:0,tests:0,hideInstall:false,
+  vcards:{},vhist:{},vflags:{},vpacks:[],vpace:5,vfrom:null,vdone:-1,vsess:0,vknow:[],vlisten:true};}
 function norm(s){const f=fresh();for(const k in f){if(s[k]===undefined||(s[k]===null&&f[k]!==null))s[k]=f[k];}
-  ["stats","hist","cards","flags"].forEach(k=>{if(typeof s[k]!=="object"||Array.isArray(s[k]))s[k]=f[k];});
-  ["levels","miss","packs"].forEach(k=>{if(!Array.isArray(s[k]))s[k]=f[k];});return s;}
+  ["stats","hist","cards","flags","vcards","vhist","vflags"].forEach(k=>{if(!s[k]||typeof s[k]!=="object"||Array.isArray(s[k]))s[k]=f[k];});
+  ["levels","miss","packs","vpacks","vknow"].forEach(k=>{if(!Array.isArray(s[k]))s[k]=f[k];});return s;}
 function load(){try{const t=localStorage.getItem(KEY);if(!t)return null;const s=JSON.parse(t);return s&&typeof s==="object"&&s.cards&&s.stats?norm(s):null;}catch(e){return null;}}
 let SAVE_ERR=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));SAVE_ERR=false;}catch(e){SAVE_ERR=true;}}
@@ -165,7 +176,7 @@ let S=load()||fresh();
 let _Q=null,_M=null;
 function qs(){if(!_Q){_Q=BANK.concat(S.packs);_M={};_Q.forEach(x=>{_M[x.id]=x;});}return _Q;}
 function byId(id){qs();return _M[id];}
-function dirty(){_Q=null;_M=null;}
+function dirty(){_Q=null;_M=null;if(typeof vdirty==="function")vdirty();}
 function usable(x){return x&&!S.flags[x.id];}
 
 function validQ(x){
@@ -377,6 +388,7 @@ function parseBackup(txt){
   if(!o||o.app!=="gunluk-ingilizce"||!o.state||typeof o.state!=="object"||!o.state.cards||!o.state.stats)return{err:"Bu bir Günlük İngilizce yedeği gibi görünmüyor."};
   const st=norm(o.state);
   st.packs=st.packs.filter(x=>validQ(x)&&typeof x.id==="string"&&x.id.length<40).map(x=>cleanQ(x,x.id));
+  st.vpacks=st.vpacks.filter(x=>x&&typeof x.id==="string"&&x.id.length<40&&(x.k==="w"?validVW(x):x.k==="p"?validVP(x):false)).map(x=>x.k==="w"?cleanVW(x,x.id,Number.isInteger(x.r)?x.r:1001):cleanVP(x,x.id));
   return{state:st,at:o.at};
 }
 function copyText(btn,text,onOk,onFail){
@@ -415,6 +427,7 @@ function homeView(){
       +'<p class="muted">'+d.nRev+' tekrar (daha önce yanlış yaptıkların) · '+d.nNew+' yeni (zayıf konularından)</p>'
       +'<div class="row"><button class="btn primary" data-act="startdaily">Başla</button></div></section>';
   }
+  h+=vHomeCard();
   h+='<section class="card'+(dailyDone?' hero':'')+'"><h3>Serbest pratik</h3><p class="muted">İstediğin kadar, seviyene uygun. Çoğunlukla öğrendiklerini pekiştirirsin, ara sıra yeni bir soru çıkar. Doğru bilmek tekrar aralığını uzatmaz, yanlış yapmak yarına tekrar ekler.</p>'
     +'<div class="row"><button class="btn primary" data-act="startfree">Pratik yap</button></div></section>';
   if(S.sessions+S.tests>0&&Date.now()-S.lastBackup>7*DAY){
@@ -456,13 +469,14 @@ function moreView(){
     +'<textarea id="pk" rows="5" placeholder="[ { &quot;lvl&quot;: 3, ... } ]">'+esc(PK_TXT)+'</textarea>'
     +'<div class="row"><button class="btn small primary" data-act="addpack">Pakete ekle</button></div>'+m(MSG.pack)
     +'<p class="muted">Eklenen paket sayısı: '+S.packs.length+' soru.</p></section>'
+    +vMoreSection()
     +'<section class="card"><h2>Yedek</h2><p class="muted">İlerlemen sadece bu telefonda saklanır. Son yedek: <b>'+esc(lastB)+'</b>. Yedeği Notlar\'a ya da kendine bir mesaja yapıştırabilirsin.</p>'
     +'<div class="row"><button class="btn small primary" data-act="copybackup">Yedeği kopyala</button>'+(canShare?'<button class="btn small" data-act="sharebackup">Dosya olarak paylaş</button>':'')+'</div>'+m(MSG.backup)
     +(BK_SHOW?'<p class="muted">Otomatik kopyalama çalışmadı. Aşağıdaki metni seçip kopyala:</p><textarea id="bk" readonly rows="5">'+esc(BK_SHOW)+'</textarea>':'')
     +'<h3 style="margin-top:6px">Yedekten geri yükle</h3>'
     +'<textarea id="rs" rows="4" placeholder="Yedek metnini buraya yapıştır">'+esc(RS_TXT)+'</textarea>'
     +'<div class="row"><input type="file" id="rf" accept="application/json,text/plain,.json,.txt"><button class="btn small" data-act="previewrestore">Önizle</button></div>'+m(MSG.restore)
-    +(PENDING?'<div class="why"><b>Yedek bulundu</b>Tarih: '+esc(PENDING.at?String(PENDING.at).slice(0,10):"bilinmiyor")+'<br>Seviye: '+esc(PENDING.state.placed&&PENDING.state.est?levelLabel(PENDING.state.est):"ölçülmemiş")+'<br>Gördüğü soru: '+Object.keys(PENDING.state.cards).length+' · eklenmiş paket sorusu: '+PENDING.state.packs.length+'<br><br>Geri yüklersen şu anki ilerlemenin yerine geçer. Bir adım geri alabilirsin.</div><div class="row"><button class="btn small primary" data-act="dorestore">Geri yükle</button><button class="btn small ghost" data-act="cancelrestore">Vazgeç</button></div>':'')
+    +(PENDING?'<div class="why"><b>Yedek bulundu</b>Tarih: '+esc(PENDING.at?String(PENDING.at).slice(0,10):"bilinmiyor")+'<br>Seviye: '+esc(PENDING.state.placed&&PENDING.state.est?levelLabel(PENDING.state.est):"ölçülmemiş")+'<br>Gördüğü soru: '+Object.keys(PENDING.state.cards).length+' · eklenmiş paket sorusu: '+PENDING.state.packs.length+'<br>Kelime ve kalıp kartı: '+Object.keys(PENDING.state.vcards).length+' · eklenmiş kelime paketi: '+PENDING.state.vpacks.length+'<br><br>Geri yüklersen şu anki ilerlemenin yerine geçer. Bir adım geri alabilirsin.</div><div class="row"><button class="btn small primary" data-act="dorestore">Geri yükle</button><button class="btn small ghost" data-act="cancelrestore">Vazgeç</button></div>':'')
     +(localStorage_has(UNDO)?'<div class="row"><button class="btn small ghost" data-act="undo">Son geri yüklemeyi geri al</button></div>':'')
     +'</section>'
     +'<section class="card"><h2>Hatalı işaretlediğin sorular</h2>'
@@ -472,6 +486,7 @@ function moreView(){
     +'<li><b>Günlük set:</b> '+DAILY+' soru. Önce tekrar sırası gelen sorular, sonra zayıf konularından yeni sorular.</li>'
     +'<li><b>Tekrar:</b> Yanlış soru yarın, doğru olursa 2, 4, 7 ve 14 gün sonra tekrar gelir.</li>'
     +'<li><b>Serbest pratik:</b> Günlük setten bağımsız, sınırsız. Çoğu pekiştirme, ara sıra yeni soru.</li>'
+    +'<li><b>Kelime sekmesi:</b> 1000 sık kelime ve günlük kalıplar. Yeni kart önce tanıtılır, sonda kısa bir soruyla pekiştirilir. Tekrarlar kart, eşleştirme, çoktan seçmeli, boşluk doldurma ve dinleme egzersizleriyle gelir. Aralıklı tekrar mantığı aynıdır.</li>'
     +'<li><b>Gerileme ve ilerleme:</b> Konu doğruluğu son 14 güne göre hesaplanır. Gerilediğin konu daha sık gelir.</li>'
     +'<li><b>Çevrimdışı:</b> Ana ekrandaki ikondan açtığında internet gerekmez.</li></ul></section>'
     +'<section class="card"><h2>Sıfırla</h2><p class="muted">Tüm ilerlemeni siler. Önce yedek almanı öneririm.</p><div class="row">'
@@ -545,6 +560,12 @@ function freeResult(){
 let V="bugun";
 function render(keep){
   const app=document.getElementById("app"),tabs=document.getElementById("tabs");
+  if(VQ){
+    document.body.classList.add("noTabs");tabs.innerHTML="";
+    app.innerHTML=vHead()+vQuizView();
+    if(!keep){try{window.scrollTo(0,0);}catch(e){}}
+    return;
+  }
   if(QZ){
     document.body.classList.add("noTabs");tabs.innerHTML="";
     app.innerHTML=quizHead()+quizView();
@@ -553,16 +574,17 @@ function render(keep){
   }
   document.body.classList.remove("noTabs");
   const t=(id,name)=>'<a href="#'+id+'"'+(V===id?' aria-current="page"':'')+'>'+name+'</a>';
-  app.innerHTML='<div class="top"><div class="brand">Günlük İngilizce<small>10–15 dk</small></div></div>'+(V==="harita"?mapView():V==="daha"?moreView():homeView());
-  tabs.innerHTML='<div class="tabbar"><nav aria-label="Bölümler">'+t("bugun","Bugün")+t("harita","Harita")+t("daha","Daha fazla")+'</nav></div>';
+  app.innerHTML='<div class="top"><div class="brand">Günlük İngilizce<small>10–15 dk</small></div></div>'+(V==="harita"?mapView():V==="daha"?moreView():V==="kelime"?vHomeView():homeView());
+  tabs.innerHTML='<div class="tabbar"><nav aria-label="Bölümler">'+t("bugun","Bugün")+t("kelime","Kelime")+t("harita","Harita")+t("daha","Daha fazla")+'</nav></div>';
 }
-function route(){const h=(location.hash||"").replace("#","");V=["bugun","harita","daha"].includes(h)?h:"bugun";render();}
+function route(){const h=(location.hash||"").replace("#","");V=["bugun","kelime","harita","daha"].includes(h)?h:"bugun";render();}
 
 /* ================= Olaylar ================= */
 function flashBtn(btn,m){const o=btn.textContent;btn.textContent=m;setTimeout(()=>{btn.textContent=o;},1800);}
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-act]");if(!t)return;
   const a=t.dataset.act;
+  if(a.indexOf("v:")===0){vClick(a.slice(2),t);return;}
   if(a==="starttest")startTest();
   else if(a==="startdaily")startDaily();
   else if(a==="startfree")startFree();
@@ -616,6 +638,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("input",e=>{
   if(e.target.id==="pk")PK_TXT=e.target.value;
+  else if(e.target.id==="vpk")VPK_TXT=e.target.value;
   else if(e.target.id==="rs")RS_TXT=e.target.value;
 });
 document.addEventListener("change",e=>{
