@@ -29,6 +29,8 @@ function vtag(x){return x.k==="w"?"KELİME · "+(VPOS[x.pos]||x.pos):"KALIP · "
 
 /* ---------- Ses (iPhone'un kendi sesi, internet gerekmez) ---------- */
 function vSpeechOK(){return S.vlisten!==false&&!!(window.speechSynthesis&&typeof SpeechSynthesisUtterance!=="undefined");}
+function vSentence(text,opt){return text&&text.indexOf("___")>=0?text.replace("___",opt):opt;}
+function vOptSpeak(text,opt){return vSpeechOK()?'<button class="ospk" data-act="v:speak" data-text="'+esc(vSentence(text,opt))+'" aria-label="Şıkkı dinle: '+esc(opt)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>':'';}
 function vSpeak(text){
   try{
     const s=window.speechSynthesis;if(!s||typeof SpeechSynthesisUtterance==="undefined")return false;
@@ -246,10 +248,10 @@ function vInfo(x,withTr){
 }
 function vFlagBtn(x){return '<button class="flag'+(S.vflags[x.id]?' on':'')+'" data-act="v:flag">'+(S.vflags[x.id]?'Hatalı olarak işaretlendi (geri almak için dokun)':'Bu kart hatalı')+'</button>';}
 function vOpts(c){
-  const q=c.q,ans=c.picked!==null;
+  const q=c.q,ans=c.picked!==null,en=c.spec.t==='rev'||c.spec.t==='fill';
   return '<div class="opts">'+q.opts.map((o,i)=>{
     let cls="opt";if(ans){if(i===q.a)cls+=" ok";else if(i===c.picked)cls+=" no";}
-    return '<button class="'+cls+'" data-act="v:pick" data-i="'+i+'"'+(ans?' disabled':'')+'>'+esc(o)+'</button>';
+    return '<div class="orow"><button class="'+cls+'" data-act="v:pick" data-i="'+i+'"'+(ans?' disabled':'')+'>'+esc(o)+'</button>'+(en?vOptSpeak(q.text||"",o):'')+'</div>';
   }).join("")+'</div>';
 }
 function vNextBtn(){

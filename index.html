@@ -102,6 +102,10 @@ a{color:var(--accent)}
 .opt.sel{border-color:var(--accent);background:var(--accent-soft)}
 .opt.ok{border-color:var(--good);background:var(--good-bg);color:var(--good);font-weight:700}
 .opt.no{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.orow{display:flex;gap:8px;align-items:stretch}.orow .opt{flex:1;min-width:0}
+.ospk{flex:0 0 54px;min-height:54px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--accent);cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.ospk svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ospk:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .opt .g{display:block;font-size:.85rem;font-weight:400;color:var(--muted);margin-top:2px}
 .opt.ok .g,.opt.no .g{color:inherit;opacity:.85}
 .why{border-radius:12px;padding:14px 16px;background:var(--accent-soft)}
@@ -517,7 +521,7 @@ function quizView(){
   c.order.forEach((real,pos)=>{
     let cls="opt";
     if(answered){if(fb){if(real===x.a)cls+=" ok";else if(pos===c.picked)cls+=" no";}else if(pos===c.picked)cls+=" sel";}
-    h+='<button class="'+cls+'" data-act="pick" data-i="'+pos+'"'+(answered?' disabled':'')+'>'+esc(x.opts[real])+(answered&&fb&&c.tr?'<span class="g">'+esc(x.otr[real])+'</span>':'')+'</button>';
+    h+='<div class="orow"><button class="'+cls+'" data-act="pick" data-i="'+pos+'"'+(answered?' disabled':'')+'>'+esc(x.opts[real])+(answered&&fb&&c.tr?'<span class="g">'+esc(x.otr[real])+'</span>':'')+'</button>'+vOptSpeak(x.text,x.opts[real])+'</div>';
   });
   h+='</div>';
   if(answered&&fb){
